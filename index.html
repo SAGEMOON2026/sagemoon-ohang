@@ -145,6 +145,20 @@
     font-size:11px;
     line-height:1.5;
   }
+  .unknown-time{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:10px 1px 0;
+    color:#77736b;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .unknown-time input{
+    width:16px;
+    height:16px;
+    accent-color:#1c1c1a;
+  }
   .primary{
     width:100%;
     min-height:54px;
@@ -271,6 +285,13 @@
     font-size:11px;
     line-height:1.5;
   }
+  .method-note{
+    margin:10px auto 0;
+    max-width:470px;
+    color:#9a9489;
+    font-size:10px;
+    line-height:1.55;
+  }
 
   .color-box{
     margin:0 20px 18px;
@@ -380,13 +401,20 @@
         </div>
 
         <div class="field">
-          <label class="label" for="hour">태어난 시간</label>
-          <select id="hour" required></select>
-          <p class="time-note">태어난 시간을 모르면 ‘태어난 시간을 몰라요’를 선택하세요.</p>
+          <span class="label">태어난 시간</span>
+          <div class="row">
+            <select id="hour" required aria-label="태어난 시"></select>
+            <select id="minute" required aria-label="태어난 분"></select>
+          </div>
+          <p class="time-note">출생기록에 적힌 시각을 그대로 입력해 주세요. 한국 기준 약 30분의 태양시 보정을 적용합니다.</p>
+          <label class="unknown-time">
+            <input type="checkbox" id="unknownTime">
+            <span>태어난 시간을 몰라요</span>
+          </label>
         </div>
 
         <button class="primary" type="submit">내 오행 확인하기</button>
-        <p class="notice">※ 이 테스트는 오행의 단순한 분포를 바탕으로 한 재미용 콘텐츠입니다.<br>정통 명리 상담이나 의학적·과학적 진단을 대신하지 않습니다.</p>
+        <p class="notice">※ 한국 표준시와 실제 태양시의 차이를 고려해 약 30분의 보정을 적용한 재미용 콘텐츠입니다.<br>출생지의 경도·균시차·야자시 적용 방식에 따라 전문 만세력과 결과가 달라질 수 있습니다.</p>
       </form>
     </div>
   </section>
@@ -405,6 +433,7 @@
       <p class="keyword" id="keyword"></p>
       <p class="desc" id="desc"></p>
       <p class="count" id="count"></p>
+      <p class="method-note">시주는 태양시로 보정한 출생 시각의 시지(子·丑·寅…·亥)를 정한 뒤, 일간에 따라 시간의 천간을 붙이는 방식으로 계산합니다.</p>
     </div>
 
     <div class="color-box">
@@ -445,18 +474,12 @@
     water:{hanja:'水',label:'수(水)',keyword:'지혜와 통찰',desc:'수(水)의 기운이 필요한 때예요. 막혀 있던 생각의 흐름을 풀어주고, 깊은 통찰을 더해줍니다.',color:'var(--water)',colorName:'네이비·블랙 계열'}
   };
 
-  const HOUR_OPTIONS=[
-    ['0','자시 (23:00~01:00)'],['2','축시 (01:00~03:00)'],['4','인시 (03:00~05:00)'],
-    ['6','묘시 (05:00~07:00)'],['8','진시 (07:00~09:00)'],['10','사시 (09:00~11:00)'],
-    ['12','오시 (11:00~13:00)'],['14','미시 (13:00~15:00)'],['16','신시 (15:00~17:00)'],
-    ['18','유시 (17:00~19:00)'],['20','술시 (19:00~21:00)'],['22','해시 (21:00~23:00)'],
-    ['unknown','태어난 시간을 몰라요']
-  ];
-
   const year=document.getElementById('year');
   const month=document.getElementById('month');
   const day=document.getElementById('day');
   const hour=document.getElementById('hour');
+  const minute=document.getElementById('minute');
+  const unknownTime=document.getElementById('unknownTime');
 
   const addOption=(sel,text,value)=>sel.appendChild(new Option(text,value));
   addOption(year,'년도','');
@@ -464,7 +487,11 @@
   addOption(month,'월','');
   for(let m=1;m<=12;m++) addOption(month,m+'월',m);
   addOption(day,'일','');
-  HOUR_OPTIONS.forEach(x=>addOption(hour,x[1],x[0]));
+
+  addOption(hour,'시','');
+  for(let h=0;h<24;h++) addOption(hour,String(h).padStart(2,'0')+'시',h);
+  addOption(minute,'분','');
+  for(let min=0;min<60;min++) addOption(minute,String(min).padStart(2,'0')+'분',min);
 
   function isLeap(y){return y%4===0&&y%100!==0||y%400===0}
   function daysInMonth(y,m){
@@ -494,23 +521,72 @@
   const MONTH_BRANCH_SEQ=[2,3,4,5,6,7,8,9,10,11,0,1];
   const cycleKey=(m,d)=>(m>=2?m:m+12)*100+d;
 
-  function computeSaju(y,m,d,h){
-    const sy=(m===1||(m===2&&d<4))?y-1:y;
+  function addOneDay(y,m,d){
+    const dt=new Date(Date.UTC(y,m-1,d));
+    dt.setUTCDate(dt.getUTCDate()+1);
+    return {
+      y:dt.getUTCFullYear(),
+      m:dt.getUTCMonth()+1,
+      d:dt.getUTCDate()
+    };
+  }
+
+  function computeSaju(y,m,d,h,min){
+    const unknown=(h==='unknown');
+    let calcY=y, calcM=m, calcD=d;
+    let solarMinutes=null;
+
+    if(!unknown){
+      const clockMinutes=parseInt(h,10)*60+parseInt(min,10);
+
+      // 한국에서 사용하는 표준시(KST)는 동경 135°를 기준으로 하므로
+      // 한반도의 실제 태양시보다 대체로 약 30분 빠릅니다.
+      // 이 자가진단은 출생지를 별도로 묻지 않는 콘텐츠이므로
+      // '한국 기준 약 30분'을 공통 보정값으로 적용합니다.
+      solarMinutes=clockMinutes-30;
+
+      // 보정 후 전날로 넘어가는 경우
+      if(solarMinutes<0){
+        solarMinutes+=1440;
+        const prev=new Date(Date.UTC(y,m-1,d));
+        prev.setUTCDate(prev.getUTCDate()-1);
+        calcY=prev.getUTCFullYear();
+        calcM=prev.getUTCMonth()+1;
+        calcD=prev.getUTCDate();
+      }
+      // 보정 후 다음 날로 넘어가는 경우
+      else if(solarMinutes>=1440){
+        solarMinutes-=1440;
+        const next=addOneDay(y,m,d);
+        calcY=next.y; calcM=next.m; calcD=next.d;
+      }
+
+      // 진태양시 기준 23:00부터 다음 날로 일주를 넘기는 방식.
+      if(solarMinutes>=23*60){
+        const next=addOneDay(calcY,calcM,calcD);
+        calcY=next.y; calcM=next.m; calcD=next.d;
+      }
+    }
+
+    const sy=(calcM===1||(calcM===2&&calcD<4))?calcY-1:calcY;
     const ys=((sy-4)%10+10)%10, yb=((sy-4)%12+12)%12;
-    const birthKey=cycleKey(m,d);
+    const birthKey=cycleKey(calcM,calcD);
     let step=11;
     for(const c of CUT) if(birthKey>=cycleKey(c.m,c.d))step=c.step;
     const mb=MONTH_BRANCH_SEQ[step];
     const ms=((2*(ys%5)+2)%10+step)%10;
-    const jdn=toJDN(y,m,d);
+
+    const jdn=toJDN(calcY,calcM,calcD);
     const ds=((jdn+9)%10+10)%10, db=((jdn+1)%12+12)%12;
+
     let hs=null,hb=null;
-    if(h!=='unknown'){
-      const hv=parseInt(h,10);
-      hb=Math.floor(((hv+1)%24)/2);
-      hs=((2*(ds%5))%10+hb)%10;
+    if(!unknown){
+      // 진태양시 기준:
+      // 子 23~01, 丑 01~03, 寅 03~05 ... 戌 19~21, 亥 21~23
+      hb=Math.floor(((solarMinutes+60)%1440)/120);
+      hs=((2*(ds%5))+hb)%10;
     }
-    return {ys,yb,ms,mb,ds,db,hs,hb};
+    return {ys,yb,ms,mb,ds,db,hs,hb,calcY,calcM,calcD,solarMinutes};
   }
 
   function tally(p){
@@ -560,10 +636,31 @@
   const retry=document.getElementById('retryBtn');
   const share=document.getElementById('shareBtn');
 
+  function syncTimeInputs(){
+    const off=unknownTime.checked;
+    hour.disabled=off;
+    minute.disabled=off;
+    hour.required=!off;
+    minute.required=!off;
+    if(off){
+      hour.value='';
+      minute.value='';
+    }
+  }
+  unknownTime.addEventListener('change',syncTimeInputs);
+  syncTimeInputs();
+
   form.addEventListener('submit',function(e){
     e.preventDefault();
     if(!form.checkValidity()){form.reportValidity();return}
-    const p=computeSaju(parseInt(year.value,10),parseInt(month.value,10),parseInt(day.value,10),hour.value);
+    const timeUnknown=unknownTime.checked;
+    const p=computeSaju(
+      parseInt(year.value,10),
+      parseInt(month.value,10),
+      parseInt(day.value,10),
+      timeUnknown ? 'unknown' : hour.value,
+      timeUnknown ? 0 : parseInt(minute.value,10)
+    );
     const counts=tally(p), key=findLacking(counts), el=ELEMENTS[key];
     const total=p.hs===null?6:8;
 
