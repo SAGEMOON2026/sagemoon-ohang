@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171716">
+<meta name="description" content="태어난 날짜와 시간으로 사주 여덟 글자에서 가장 적은 오행을 재미로 확인해 보세요. 세이지문 행운상점 오행 자가진단.">
+<title>나에게 부족한 오행 찾기 | 세이지문 행운상점</title>
+<style>
+  :root{
+    --ink:#171716;
+    --paper:#f5f1e8;
+    --card:#fffdf8;
+    --line:rgba(23,23,22,.12);
+    --muted:#77736b;
+    --wood:#46745b;
+    --fire:#b84b43;
+    --earth:#b9944b;
+    --metal:#ffffff;
+    --water:#151d2b;
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:#f7f3ea;
+    font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button,select{font:inherit}
+  a{color:inherit}
+  .shell{width:min(100%,680px);margin:0 auto;padding:0 18px 52px}
+  .hero{text-align:center;padding:42px 0 28px}
+  .brand{
+    margin:0 0 22px;
+    font-size:12px;
+    letter-spacing:.18em;
+    color:rgba(247,243,234,.58);
+    font-weight:700;
+  }
+  .seal{
+    width:76px;height:76px;margin:0 auto 22px;
+    display:grid;place-items:center;
+    border:1px solid rgba(247,243,234,.20);
+    border-radius:50%;
+    position:relative;
+  }
+  .seal:before{
+    content:"";
+    position:absolute;inset:8px;
+    border:1px solid rgba(247,243,234,.12);
+    border-radius:50%;
+  }
+  .seal span{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:30px;
+    color:#c9a45d;
+    transform:translateY(-1px);
+  }
+  h1{
+    margin:0;
+    font-family:Georgia,"Noto Serif KR","Batang",serif;
+    font-weight:500;
+    font-size:clamp(31px,8vw,46px);
+    line-height:1.16;
+    letter-spacing:-.045em;
+  }
+  .hero-copy{
+    margin:15px auto 0;
+    max-width:430px;
+    color:rgba(247,243,234,.64);
+    font-size:14px;
+    line-height:1.75;
+    letter-spacing:-.02em;
+  }
+
+  .panel{
+    background:var(--paper);
+    color:#24231f;
+    border-radius:var(--radius);
+    box-shadow:0 22px 70px rgba(0,0,0,.28);
+    overflow:hidden;
+  }
+  .form-panel{padding:26px 20px 22px}
+  .intro{
+    padding:0 3px 18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:20px;
+  }
+  .eyebrow{
+    margin:0 0 7px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:var(--muted);
+  }
+  .intro h2{
+    margin:0;
+    font-size:21px;
+    line-height:1.35;
+    letter-spacing:-.04em;
+  }
+  .intro p{
+    margin:8px 0 0;
+    color:#6d695f;
+    font-size:13px;
+    line-height:1.65;
+  }
+  .field{margin:0 0 18px}
+  .label{
+    display:block;
+    margin:0 0 9px;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  select{
+    width:100%;
+    min-height:50px;
+    border:1px solid rgba(36,35,31,.15);
+    border-radius:14px;
+    background:#fff;
+    color:#24231f;
+    padding:0 38px 0 14px;
+    outline:none;
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:
+      linear-gradient(45deg,transparent 50%,#777 50%),
+      linear-gradient(135deg,#777 50%,transparent 50%);
+    background-position:
+      calc(100% - 17px) 21px,
+      calc(100% - 12px) 21px;
+    background-size:5px 5px,5px 5px;
+    background-repeat:no-repeat;
+  }
+  select:focus{border-color:#555;box-shadow:0 0 0 3px rgba(23,23,22,.08)}
+  .time-note{
+    margin:8px 1px 0;
+    color:#858076;
+    font-size:11px;
+    line-height:1.5;
+  }
+  .primary{
+    width:100%;
+    min-height:54px;
+    border:0;
+    border-radius:15px;
+    background:#1c1c1a;
+    color:#fffdf8;
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:-.02em;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+  }
+  .primary:active{transform:translateY(1px)}
+  .notice{
+    margin:12px 2px 0;
+    text-align:center;
+    color:#858076;
+    font-size:11px;
+    line-height:1.65;
+  }
+
+  .result-panel{display:none}
+  .result-panel.show{display:block}
+  .result-head{
+    padding:24px 20px 0;
+    text-align:center;
+  }
+  .mini-label{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    color:#77736b;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.08em;
+  }
+  .mini-label:before,.mini-label:after{
+    content:"";
+    width:22px;height:1px;background:#c8c1b5;
+  }
+
+  .pillars{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;
+    padding:20px;
+  }
+  .pillar{
+    min-width:0;
+    text-align:center;
+  }
+  .pillar-name{
+    margin-bottom:7px;
+    color:#8a857b;
+    font-size:10px;
+    font-weight:800;
+  }
+  .glyphs{display:grid;gap:4px}
+  .glyph{
+    aspect-ratio:1;
+    display:grid;place-items:center;
+    border-radius:11px;
+    color:#fff;
+    font-family:Georgia,"Batang",serif;
+    font-size:clamp(18px,6vw,25px);
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,.08);
+  }
+  .unknown .glyph{background:#d8d1c2;color:#fff}
+  .wood{background:var(--wood)} .fire{background:var(--fire)}
+  .earth{background:var(--earth)} .metal{background:var(--metal);color:#222}
+  .water{background:var(--water)}
+
+  .answer{
+    margin:0 12px 12px;
+    padding:30px 20px 24px;
+    border-radius:21px;
+    background:#f1eadc;
+    text-align:center;
+  }
+  .answer-symbol{
+    width:112px;height:112px;
+    margin:0 auto 20px;
+    display:grid;place-items:center;
+    border-radius:42% 58% 55% 45% / 48% 42% 58% 52%;
+    color:#fff;
+    font-family:Georgia,"Batang",serif;
+    font-size:42px;
+    box-shadow:0 13px 28px rgba(0,0,0,.13);
+  }
+  .answer-overline{
+    margin:0 0 7px;
+    color:#77736b;
+    font-size:12px;
+    font-weight:700;
+  }
+  .answer h2{
+    margin:0;
+    font-family:Georgia,"Noto Serif KR","Batang",serif;
+    font-weight:500;
+    font-size:31px;
+    letter-spacing:-.05em;
+  }
+  .keyword{
+    margin:7px 0 14px;
+    font-size:13px;
+    font-weight:800;
+  }
+  .desc{
+    margin:0 auto;
+    max-width:470px;
+    color:#5f5b53;
+    font-size:14px;
+    line-height:1.8;
+    letter-spacing:-.025em;
+  }
+  .count{
+    margin:18px 0 0;
+    padding:11px 13px;
+    border:1px solid rgba(36,35,31,.09);
+    border-radius:12px;
+    background:rgba(255,255,255,.72);
+    color:#77736b;
+    font-size:11px;
+    line-height:1.5;
+  }
+
+  .color-box{
+    margin:0 20px 18px;
+    padding:15px 16px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:#fffdf8;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .color-dot{width:18px;height:18px;border-radius:50%;flex:none}
+  .color-text{font-size:13px;line-height:1.5}
+  .color-text strong{display:block;font-size:12px;margin-bottom:2px}
+  .actions{padding:0 20px 22px}
+  .cta{
+    display:block;
+    text-decoration:none;
+    text-align:center;
+    min-height:58px;
+    padding:17px 14px;
+    border-radius:14px;
+    color:#ffffff !important;
+    font-size:14px;
+    font-weight:900;
+    font-size:15px;
+    letter-spacing:-.025em;
+    box-shadow:0 10px 24px rgba(0,0,0,.16);
+  }
+  .retry{
+    width:100%;
+    margin-top:9px;
+    min-height:48px;
+    border:1px solid rgba(36,35,31,.15);
+    border-radius:14px;
+    background:transparent;
+    color:#6f6a61;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .share{
+    width:100%;
+    margin-top:9px;
+    min-height:48px;
+    border:0;
+    border-radius:14px;
+    background:#ebe4d6;
+    color:#4f4b43;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .footer{
+    padding:26px 0 0;
+    text-align:center;
+    color:rgba(247,243,234,.42);
+    font-size:10px;
+    line-height:1.7;
+  }
+  .footer a{text-decoration:none}
+
+  @media (min-width:700px){
+    .shell{padding-left:0;padding-right:0}
+    .hero{padding-top:60px}
+    .form-panel{padding:32px 34px 28px}
+    .answer{margin-left:20px;margin-right:20px}
+  }
+  @media (max-width:360px){
+    .shell{padding-left:12px;padding-right:12px}
+    .form-panel{padding-left:15px;padding-right:15px}
+    .pillars{padding-left:14px;padding-right:14px}
+    .answer{margin-left:8px;margin-right:8px;padding-left:15px;padding-right:15px}
+    .color-box,.actions{margin-left:0;margin-right:0}
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="hero">
+    <p class="brand">SAGE MOON · 세이지문 행운상점</p>
+    <div class="seal" aria-hidden="true"><span>五</span></div>
+    <h1>나에게 부족한<br>오행 찾기</h1>
+    <p class="hero-copy">태어난 연·월·일·시를 바탕으로 사주 여덟 글자를 세워<br>가장 적은 오행을 재미로 확인해 보세요.</p>
+  </header>
+
+  <section class="panel" id="formPanel">
+    <div class="form-panel">
+      <div class="intro">
+        <p class="eyebrow">FIND YOUR ELEMENT</p>
+        <h2>생년월일과 태어난 시간을 알려주세요.</h2>
+        <p>양력 생년월일과 태어난 시간을 입력하면 사주 속 오행의 분포를 간단히 확인할 수 있어요.</p>
+      </div>
+
+      <form id="testForm">
+        <div class="field">
+          <label class="label" for="year">태어난 해</label>
+          <select id="year" required></select>
+        </div>
+
+        <div class="field">
+          <span class="label">태어난 달 / 일</span>
+          <div class="row">
+            <select id="month" required></select>
+            <select id="day" required></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="hour">태어난 시간</label>
+          <select id="hour" required></select>
+          <p class="time-note">태어난 시간을 모르면 ‘태어난 시간을 몰라요’를 선택하세요.</p>
+        </div>
+
+        <button class="primary" type="submit">내 오행 확인하기</button>
+        <p class="notice">※ 이 테스트는 오행의 단순한 분포를 바탕으로 한 재미용 콘텐츠입니다.<br>정통 명리 상담이나 의학적·과학적 진단을 대신하지 않습니다.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel result-panel" id="resultPanel" aria-live="polite">
+    <div class="result-head">
+      <span class="mini-label">YOUR SAJU</span>
+    </div>
+
+    <div class="pillars" id="pillars"></div>
+
+    <div class="answer" id="answer">
+      <div class="answer-symbol" id="answerSymbol"></div>
+      <p class="answer-overline">사주 여덟 글자에서 가장 적은 오행</p>
+      <h2 id="answerTitle"></h2>
+      <p class="keyword" id="keyword"></p>
+      <p class="desc" id="desc"></p>
+      <p class="count" id="count"></p>
+    </div>
+
+    <div class="color-box">
+      <span class="color-dot" id="colorDot"></span>
+      <div class="color-text">
+        <strong>나에게 필요한 컬러</strong>
+        <span id="colorText"></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="cta" id="cta" href="https://smartstore.naver.com/sagemoon_luck" target="_blank" rel="noopener">나에게 필요한 오행 아이템 보기</a>
+      <button class="share" type="button" id="shareBtn">결과 공유하기</button>
+      <button class="retry" type="button" id="retryBtn">다시 테스트하기</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    © 세이지문 행운상점<br>
+    <a href="https://smartstore.naver.com/sagemoon_luck" target="_blank" rel="noopener">smartstore.naver.com/sagemoon_luck</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const STEM_HANJA=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const STEM_ELEMENT=['wood','wood','fire','fire','earth','earth','metal','metal','water','water'];
+  const BRANCH_HANJA=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const BRANCH_ELEMENT=['water','earth','wood','wood','earth','fire','fire','earth','metal','metal','earth','water'];
+
+  const ELEMENTS={
+    wood:{hanja:'木',label:'목(木)',keyword:'성장과 유연함',desc:'목(木)의 기운이 필요한 때예요. 정체되어 있던 부분을 풀어주고, 새로운 시작을 향해 나아갈 힘을 더해줍니다.',color:'var(--wood)',colorName:'초록·청록 계열'},
+    fire:{hanja:'火',label:'화(火)',keyword:'열정과 표현력',desc:'화(火)의 기운이 필요한 때예요. 지쳐 있던 마음에 활력을 더하고, 감추고 있던 표현력을 꺼내줍니다.',color:'var(--fire)',colorName:'레드 계열'},
+    earth:{hanja:'土',label:'토(土)',keyword:'안정과 신뢰',desc:'토(土)의 기운이 필요한 때예요. 흔들리던 마음에 중심을 잡아주고, 단단한 안정감을 채워줍니다.',color:'var(--earth)',colorName:'황토·옐로우 계열'},
+    metal:{hanja:'金',label:'금(金)',keyword:'결단과 정리',desc:'금(金)의 기운이 필요한 때예요. 복잡하게 얽힌 것을 정리하고, 맺고 끊는 결단력을 더해줍니다.',color:'var(--metal)',colorName:'화이트·그레이 계열'},
+    water:{hanja:'水',label:'수(水)',keyword:'지혜와 통찰',desc:'수(水)의 기운이 필요한 때예요. 막혀 있던 생각의 흐름을 풀어주고, 깊은 통찰을 더해줍니다.',color:'var(--water)',colorName:'네이비·블랙 계열'}
+  };
+
+  const HOUR_OPTIONS=[
+    ['0','자시 (23:00~01:00)'],['2','축시 (01:00~03:00)'],['4','인시 (03:00~05:00)'],
+    ['6','묘시 (05:00~07:00)'],['8','진시 (07:00~09:00)'],['10','사시 (09:00~11:00)'],
+    ['12','오시 (11:00~13:00)'],['14','미시 (13:00~15:00)'],['16','신시 (15:00~17:00)'],
+    ['18','유시 (17:00~19:00)'],['20','술시 (19:00~21:00)'],['22','해시 (21:00~23:00)'],
+    ['unknown','태어난 시간을 몰라요']
+  ];
+
+  const year=document.getElementById('year');
+  const month=document.getElementById('month');
+  const day=document.getElementById('day');
+  const hour=document.getElementById('hour');
+
+  const addOption=(sel,text,value)=>sel.appendChild(new Option(text,value));
+  addOption(year,'년도','');
+  for(let y=new Date().getFullYear();y>=1950;y--) addOption(year,y+'년',y);
+  addOption(month,'월','');
+  for(let m=1;m<=12;m++) addOption(month,m+'월',m);
+  addOption(day,'일','');
+  HOUR_OPTIONS.forEach(x=>addOption(hour,x[1],x[0]));
+
+  function isLeap(y){return y%4===0&&y%100!==0||y%400===0}
+  function daysInMonth(y,m){
+    return [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+  }
+  function refreshDays(){
+    const y=parseInt(year.value,10)||2000;
+    const m=parseInt(month.value,10);
+    const old=day.value;
+    day.innerHTML='';
+    addOption(day,'일','');
+    if(!m)return;
+    for(let d=1;d<=daysInMonth(y,m);d++)addOption(day,d+'일',d);
+    if(old&&parseInt(old,10)<=daysInMonth(y,m))day.value=old;
+  }
+  year.addEventListener('change',refreshDays);
+  month.addEventListener('change',refreshDays);
+
+  function toJDN(y,m,d){
+    const a=Math.floor((14-m)/12), yy=y+4800-a, mm=m+12*a-3;
+    return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;
+  }
+
+  const CUT=[{m:2,d:4,step:0},{m:3,d:6,step:1},{m:4,d:5,step:2},{m:5,d:6,step:3},
+    {m:6,d:6,step:4},{m:7,d:7,step:5},{m:8,d:8,step:6},{m:9,d:8,step:7},
+    {m:10,d:8,step:8},{m:11,d:7,step:9},{m:12,d:7,step:10},{m:1,d:6,step:11}];
+  const MONTH_BRANCH_SEQ=[2,3,4,5,6,7,8,9,10,11,0,1];
+  const cycleKey=(m,d)=>(m>=2?m:m+12)*100+d;
+
+  function computeSaju(y,m,d,h){
+    const sy=(m===1||(m===2&&d<4))?y-1:y;
+    const ys=((sy-4)%10+10)%10, yb=((sy-4)%12+12)%12;
+    const birthKey=cycleKey(m,d);
+    let step=11;
+    for(const c of CUT) if(birthKey>=cycleKey(c.m,c.d))step=c.step;
+    const mb=MONTH_BRANCH_SEQ[step];
+    const ms=((2*(ys%5)+2)%10+step)%10;
+    const jdn=toJDN(y,m,d);
+    const ds=((jdn+9)%10+10)%10, db=((jdn+1)%12+12)%12;
+    let hs=null,hb=null;
+    if(h!=='unknown'){
+      const hv=parseInt(h,10);
+      hb=Math.floor(((hv+1)%24)/2);
+      hs=((2*(ds%5))%10+hb)%10;
+    }
+    return {ys,yb,ms,mb,ds,db,hs,hb};
+  }
+
+  function tally(p){
+    const c={wood:0,fire:0,earth:0,metal:0,water:0};
+    [p.ys,p.ms,p.ds].forEach(i=>c[STEM_ELEMENT[i]]++);
+    [p.yb,p.mb,p.db].forEach(i=>c[BRANCH_ELEMENT[i]]++);
+    if(p.hs!==null){
+      c[STEM_ELEMENT[p.hs]]++;
+      c[BRANCH_ELEMENT[p.hb]]++;
+    }
+    return c;
+  }
+
+  function findLacking(c){
+    const order=['wood','fire','earth','metal','water'];
+    const min=Math.min(...order.map(k=>c[k]));
+    return order.find(k=>c[k]===min);
+  }
+
+  function renderPillars(p){
+    const wrap=document.getElementById('pillars');
+    wrap.innerHTML='';
+    const cols=[
+      ['년주',p.ys,p.yb],['월주',p.ms,p.mb],['일주',p.ds,p.db],['시주',p.hs,p.hb]
+    ];
+    cols.forEach(col=>{
+      const box=document.createElement('div');
+      box.className='pillar'+(col[1]===null?' unknown':'');
+      const name=document.createElement('div');
+      name.className='pillar-name';name.textContent=col[0];
+      box.appendChild(name);
+      const gs=document.createElement('div');gs.className='glyphs';
+      if(col[1]===null){
+        const g=document.createElement('div');g.className='glyph';g.textContent='?';gs.appendChild(g);
+      }else{
+        const g1=document.createElement('div');g1.className='glyph '+STEM_ELEMENT[col[1]];g1.textContent=STEM_HANJA[col[1]];
+        const g2=document.createElement('div');g2.className='glyph '+BRANCH_ELEMENT[col[2]];g2.textContent=BRANCH_HANJA[col[2]];
+        gs.append(g1,g2);
+      }
+      box.appendChild(gs);wrap.appendChild(box);
+    });
+  }
+
+  const form=document.getElementById('testForm');
+  const formPanel=document.getElementById('formPanel');
+  const resultPanel=document.getElementById('resultPanel');
+  const retry=document.getElementById('retryBtn');
+  const share=document.getElementById('shareBtn');
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!form.checkValidity()){form.reportValidity();return}
+    const p=computeSaju(parseInt(year.value,10),parseInt(month.value,10),parseInt(day.value,10),hour.value);
+    const counts=tally(p), key=findLacking(counts), el=ELEMENTS[key];
+    const total=p.hs===null?6:8;
+
+    renderPillars(p);
+    document.getElementById('answerSymbol').textContent=el.hanja;
+    document.getElementById('answerSymbol').style.background=el.color;
+    document.getElementById('answerTitle').textContent=el.label;
+    document.getElementById('answerTitle').style.color=el.color;
+    document.getElementById('keyword').textContent=el.keyword;
+    document.getElementById('keyword').style.color=el.color;
+    document.getElementById('desc').textContent=el.desc;
+    document.getElementById('count').textContent='사주 '+total+'글자 중 '+el.label+'이(가) '+counts[key]+'개로 가장 적어요.';
+    document.getElementById('colorDot').style.background=el.color;
+    document.getElementById('colorText').textContent=el.colorName;
+
+    const cta=document.getElementById('cta');
+    cta.style.background=el.color;
+    if(key==='metal'){
+      cta.style.color='#222222';
+      cta.style.boxShadow='0 10px 24px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.14)';
+    }else{
+      cta.style.color='#ffffff';
+      cta.style.boxShadow='0 10px 24px rgba(0,0,0,.16)';
+    }
+
+    formPanel.style.display='none';
+    resultPanel.classList.add('show');
+    resultPanel.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  retry.addEventListener('click',function(){
+    resultPanel.classList.remove('show');
+    formPanel.style.display='';
+    form.reset();
+    day.innerHTML='';addOption(day,'일','');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  share.addEventListener('click',async function(){
+    const title=document.getElementById('answerTitle').textContent;
+    const keyword=document.getElementById('keyword').textContent;
+    const text='세이지문 오행 테스트 결과: 나에게 부족한 오행은 '+title+' · '+keyword+'';
+    try{
+      if(navigator.share){
+        await navigator.share({title:'세이지문 오행 테스트',text,url:location.href});
+      }else if(navigator.clipboard){
+        await navigator.clipboard.writeText(text);
+        share.textContent='결과 문구가 복사되었어요';
+        setTimeout(()=>share.textContent='결과 공유하기',1800);
+      }else{
+        alert(text);
+      }
+    }catch(err){}
+  });
+})();
+</script>
+</body>
+</html>
